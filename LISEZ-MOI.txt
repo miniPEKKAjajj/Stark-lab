@@ -1,0 +1,25 @@
+STARK LAB — JARVIS (PWA)
+========================
+
+Contenu :
+- index.html : interface STARK LAB
+- manifest.webmanifest : identité de l'application installable
+- sw.js : cache de base pour le shell de l'application
+- icon.svg : icône
+
+IMPORTANT :
+Une PWA doit être publiée sur une adresse HTTPS pour pouvoir être installée
+et pour demander l'accès caméra via getUserMedia. Ouvrir index.html depuis
+Téléchargements (file://) ne suffit pas.
+
+Après publication :
+1. Ouvrir l'adresse HTTPS dans Chrome ou Samsung Internet.
+2. Autoriser l'appareil photo lorsque le navigateur le demande.
+3. Dans le menu du navigateur, choisir "Installer l'application" ou
+   "Ajouter à l'écran d'accueil" (le libellé dépend du navigateur).
+4. Lancer STARK LAB depuis son icône.
+
+La caméra et la reconnaissance vocale dépendent du navigateur et des permissions.
+Le viseur actuel est un overlay graphique : le suivi automatique du bras n'est
+pas encore implémenté. Le moteur 3D charge Three.js depuis un CDN et nécessite
+une connexion Internet pour cette partie.
