@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#061321">
+<meta name="description" content="STARK LAB — interface expérimentale J.A.R.V.I.S.">
+<link rel="manifest" href="manifest.webmanifest">
+<title>STARK LAB — J.A.R.V.I.S.</title>
+<style>
+:root{--cyan:#4deaff;--blue:#138dff;--bg:#030914;--panel:rgba(5,22,39,.88);--line:rgba(77,234,255,.32);--muted:#8bb5c7;--good:#68ffbf}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:radial-gradient(ellipse at 50% 20%,#0b2940 0,#030914 55%,#01040a 100%);color:#e8faff;font-family:Arial,Helvetica,sans-serif}
+body{overflow-x:hidden}.top{position:sticky;top:0;z-index:10;display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:rgba(2,10,19,.9);border-bottom:1px solid var(--line);backdrop-filter:blur(14px)}
+.brand{font-weight:800;letter-spacing:4px;color:var(--cyan);font-size:15px}.brand small{display:block;color:#9ac8d8;font-size:9px;letter-spacing:3px;margin-top:3px}.status{font-size:10px;color:var(--good);letter-spacing:1px}
+main{max-width:1100px;margin:auto;padding:16px}.hero{text-align:center;padding:15px 0 18px}.eyebrow{font-size:10px;letter-spacing:4px;color:var(--muted)}h1{font-size:clamp(24px,6vw,42px);letter-spacing:5px;margin:9px 0 4px;color:#e9fbff;text-shadow:0 0 22px #1bbbe8}.sub{color:#8fb9ca;font-size:12px}
+.reactor{width:118px;height:118px;border-radius:50%;margin:16px auto 8px;display:grid;place-items:center;position:relative;background:radial-gradient(circle,#aafaff 0 5%,#1bdcff 9%,#087bb7 18%,#08263b 44%,transparent 66%);filter:drop-shadow(0 0 13px #18cfff);animation:pulse 3s infinite}
+.reactor:before,.reactor:after{content:"";position:absolute;border:1px solid #54eaff;border-radius:50%;inset:8px;box-shadow:0 0 16px #12bce8}.reactor:after{inset:-5px;border-style:dashed;animation:spin 18s linear infinite}.reactor span{font-size:11px;letter-spacing:2px;color:white;text-shadow:0 0 9px white}
+@keyframes spin{to{transform:rotate(360deg)}}@keyframes pulse{50%{filter:drop-shadow(0 0 24px #18cfff)}}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:12px}.panel{background:linear-gradient(145deg,rgba(8,31,51,.9),rgba(2,12,24,.92));border:1px solid var(--line);border-radius:13px;padding:14px;box-shadow:inset 0 0 22px rgba(24,178,220,.04),0 8px 25px #0005;min-width:0}.panel h2{font-size:12px;letter-spacing:2px;color:var(--cyan);margin:0 0 12px}.cam-panel{grid-column:span 8}.side{grid-column:span 4}.wide{grid-column:span 12}.half{grid-column:span 6}
+.camera{position:relative;width:100%;aspect-ratio:4/3;background:#01060c;border:1px solid #1d6680;border-radius:9px;overflow:hidden;display:grid;place-items:center}
+#video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1);display:none}#overlay{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.cam-placeholder{text-align:center;color:#82aabd;padding:20px;font-size:12px;line-height:1.6}.cam-tag{position:absolute;top:9px;left:9px;font-size:9px;letter-spacing:2px;color:var(--cyan);background:#03111dcc;padding:6px 8px;border:1px solid var(--line);border-radius:5px}
+.controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}button,select{background:#09243a;color:#dffaff;border:1px solid #2785a4;border-radius:8px;padding:10px 12px;font-size:11px;letter-spacing:.5px}button{cursor:pointer}button:active{transform:scale(.98)}button.primary{background:linear-gradient(110deg,#087da5,#07508a);border-color:#51eaff}button:disabled{opacity:.45;cursor:not-allowed}select{max-width:100%}
+.readout{display:flex;justify-content:space-between;gap:8px;padding:9px 0;border-bottom:1px solid #174057;font-size:11px;color:#9dc6d5}.readout b{color:#e4fbff;font-weight:600;text-align:right}.dot{display:inline-block;width:7px;height:7px;background:#ffb84d;border-radius:50%;margin-right:6px}.dot.ok{background:#68ffbf;box-shadow:0 0 8px #68ffbf}
+.armory-preview{height:170px;display:grid;place-items:center;position:relative;overflow:hidden;background:radial-gradient(ellipse,#0d5270 0,#061b2b 45%,transparent 72%)}
+.gauntlet{width:65px;height:135px;position:relative;transform:rotate(22deg);filter:drop-shadow(0 0 13px #21dfff);animation:float 4s ease-in-out infinite}
+.gauntlet:before{content:"";position:absolute;left:8px;top:0;width:48px;height:112px;background:linear-gradient(90deg,#174e6b,#8cecff 35%,#15516e 58%,#071b31);clip-path:polygon(25% 0,75% 0,100% 20%,82% 100%,18% 100%,0 20%);border:1px solid #9af4ff}
+.gauntlet:after{content:"";position:absolute;left:20px;top:22px;width:25px;height:25px;border:2px solid #aaffff;border-radius:50%;box-shadow:0 0 18px #25eaff,inset 0 0 12px #25eaff}
+@keyframes float{50%{transform:translateY(-8px) rotate(18deg)}}
+.log{height:92px;overflow:auto;background:#020a12;border:1px solid #174057;border-radius:7px;padding:9px;font:10px/1.6 monospace;color:#8ceaff}.log div:before{content:"> ";color:#56ffc0}
+.note{font-size:10px;line-height:1.5;color:#8eafbf;margin-top:10px}.big-status{font-size:20px;color:var(--cyan);margin:6px 0}.footer{text-align:center;color:#56798b;font-size:9px;letter-spacing:2px;padding:24px 0 10px}
+@media(max-width:700px){main{padding:10px}.cam-panel,.side,.half{grid-column:span 12}.top{padding:10px 12px}.brand{font-size:13px}.camera{aspect-ratio:3/4}.armory-preview{height:130px}}
+</style>
+</head>
+<body>
+<header class="top"><div class="brand">STARK LAB<small>PERSONAL INTERFACE SYSTEM</small></div><div class="status" id="topStatus">● SYSTEM ONLINE</div></header>
+<main>
+<section class="hero">
+<div class="eyebrow">ADVANCED INTERFACE // PROTOTYPE</div>
+<h1>J.A.R.V.I.S.</h1><div class="sub">JUST A RATHER VERY INTELLIGENT SYSTEM</div>
+<div class="reactor"><span>ARC CORE</span></div>
+<div class="sub" id="clock">INITIALISATION...</div>
+</section>
+<div class="grid">
+<section class="panel cam-panel">
+<h2>01 / VISION & ARMOR SCAN</h2>
+<div class="camera">
+<video id="video" playsinline muted></video><canvas id="overlay"></canvas>
+<div class="cam-placeholder" id="camPlaceholder">CAMÉRA EN ATTENTE<br>Active la caméra pour lancer le scan AR.</div>
+<div class="cam-tag" id="camTag">VISION // STANDBY</div>
+</div>
+<div class="controls">
+<button class="primary" id="startCam">ACTIVER CAMÉRA</button>
+<button id="switchCam">CAMÉRA AVANT / ARRIÈRE</button>
+<button id="stopCam">ARRÊTER</button>
+</div>
+<div class="note">La caméra détecte les points du bras et dessine une armure holographique qui suit le mouvement. Meilleurs résultats : bras entier visible, bonne lumière, téléphone stable.</div>
+</section>
+<section class="panel side">
+<h2>02 / ARMORY DATABASE</h2>
+<div class="armory-preview"><div class="gauntlet"></div></div>
+<label class="note" for="armor">MODÈLE D'ARMURE</label>
+<select id="armor" style="width:100%;margin-top:7px">
+<option value="mark">MARK VII // CLASSIC</option><option value="stealth">GHOST // STEALTH</option><option value="rescue">RESCUE // SUPPORT</option><option value="silver">SILVER CENTURION</option><option value="neon">NEON PROTOTYPE</option>
+</select>
+<div class="readout"><span>ARMOR LINK</span><b id="armorState">STANDBY</b></div>
+<div class="readout"><span>POSE TRACKING</span><b id="poseState">OFFLINE</b></div>
+<div class="readout"><span>CAMERA</span><b id="cameraState">OFFLINE</b></div>
+</section>
+<section class="panel half">
+<h2>03 / J.A.R.V.I.S. CORE</h2>
+<div class="big-status" id="assistantStatus">À VOTRE SERVICE.</div>
+<div class="controls"><button class="primary" id="speakBtn">PARLER À JARVIS</button><button id="stopVoice">SILENCE</button></div>
+<div class="note">Commandes vocales possibles : « active la caméra », « scan », « change d'armure », « bonjour Jarvis ».</div>
+</section>
+<section class="panel half">
+<h2>04 / SYSTEM TELEMETRY</h2>
+<div class="readout"><span>INTERFACE</span><b class="good">OPERATIONAL</b></div>
+<div class="readout"><span>AR ENGINE</span><b id="arEngine">NOT LOADED</b></div>
+<div class="readout"><span>VOICE ENGINE</span><b id="voiceEngine">CHECKING</b></div>
+<div class="readout"><span>LOCAL TIME</span><b id="timeReadout">--:--:--</b></div>
+</section>
+<section class="panel wide">
+<h2>05 / SYSTEM CONSOLE</h2><div class="log" id="log"><div>STARK LAB initialisé.</div><div>En attente des autorisations caméra et microphone.</div><div>Les fonctions avancées nécessitent une connexion Internet.</div></div>
+</section>
+</div>
+<div class="footer">STARK INDUSTRIES // PERSONAL EXPERIMENTAL SYSTEM // 2026</div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/pose/pose.js"></script>
+<script>
+(() => {
+const $=id=>document.getElementById(id);
+const video=$('video'), canvas=$('overlay'), ctx=canvas.getContext('2d');
+let stream=null, pose=null, running=false, facing='user', camera=null, recognizer=null, lastPose=0;
+const log=(s)=>{const d=document.createElement('div');d.textContent=new Date().toLocaleTimeString('fr-FR')+' — '+s;$('log').appendChild(d);$('log').scrollTop=$('log').scrollHeight;};
+const say=(s)=>{ $('assistantStatus').textContent=s; if('speechSynthesis' in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(s);u.lang='fr-FR';u.rate=.92;speechSynthesis.speak(u);} };
+function clock(){const d=new Date();$('clock').textContent=d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});$('timeReadout').textContent=d.toLocaleTimeString('fr-FR');}
+setInterval(clock,1000);clock();
+$('voiceEngine').textContent=('speechSynthesis' in window)?'AVAILABLE':'UNAVAILABLE';
+$('arEngine').textContent=window.Pose?'READY':'LOADING';
+function resize(){const r=video.getBoundingClientRect();const w=Math.max(1,Math.round(r.width)),h=Math.max(1,Math.round(r.height));if(canvas.width!==w*devicePixelRatio||canvas.height!==h*devicePixelRatio){canvas.width=w*devicePixelRatio;canvas.height=h*devicePixelRatio;ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);}}
+function clear(){const r=canvas.getBoundingClientRect();ctx.clearRect(0,0,r.width,r.height);}
+function drawArmor(lm){
+ resize();clear();const w=canvas.clientWidth,h=canvas.clientHeight;
+ // MediaPipe pose indices: shoulders 11/12, elbows 13/14, wrists 15/16
+ const sides=[[11,13,15],[12,14,16]];
+ let found=false;
+ sides.forEach(([si,ei,wi])=>{
+  const s=lm[si],e=lm[ei],wr=lm[wi];
+  if(!s||!e||!wr||Math.min(s.visibility||0,e.visibility||0,wr.visibility||0)<.42)return;
+  found=true;
+  const mirror=(x)=> (facing==='user'?1-x:x);
+  const ex=mirror(e.x)*w, ey=e.y*h, wx=mirror(wr.x)*w, wy=wr.y*h;
+  const dx=wx-ex,dy=wy-ey,len=Math.hypot(dx,dy);if(len<20)return;
+  const ux=dx/len,uy=dy/len,px=-uy,py=ux;
+  const width=Math.max(17,Math.min(43,len*.27));
+  const color=$('armor').value;
+  const palette={mark:['#45eaff','#b5ffff'],stealth:['#9b8cff','#e4d8ff'],rescue:['#ff6a8b','#ffe1e8'],silver:['#c9e6f4','#ffffff'],neon:['#61ffb7','#d6fff0']}[color]||['#45eaff','#b5ffff'];
+  const points=[
+   [ex+px*width*.58,ey+py*width*.58],
+   [ex-px*width*.58,ey-py*width*.58],
+   [wx-px*width*.42-ux*7,wy-py*width*.42-uy*7],
+   [wx+px*width*.42-ux*7,wy+py*width*.42-uy*7]
+  ];
+  ctx.save();ctx.shadowBlur=19;ctx.shadowColor=palette[0];ctx.fillStyle=palette[0]+'55';ctx.strokeStyle=palette[1];ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(...points[0]);points.slice(1).forEach(p=>ctx.lineTo(...p));ctx.closePath();ctx.fill();ctx.stroke();
+  // segmented luminous bands
+  for(let t=.18;t<.9;t+=.2){const cx=ex+dx*t,cy=ey+dy*t;ctx.beginPath();ctx.moveTo(cx+px*width*.5,cy+py*width*.5);ctx.lineTo(cx-px*width*.5,cy-py*width*.5);ctx.strokeStyle=palette[1]+'cc';ctx.lineWidth=1.5;ctx.stroke();}
+  // reactor at wrist
+  ctx.beginPath();ctx.arc(wx,wy,Math.max(6,width*.24),0,Math.PI*2);ctx.fillStyle='#eaffff';ctx.fill();ctx.strokeStyle=palette[0];ctx.lineWidth=3;ctx.stroke();
+  ctx.restore();
+ });
+ $('poseState').textContent=found?'ARM DETECTED':'SEARCHING...';
+ $('armorState').textContent=found?'HOLOGRAM LINKED':'SCANNING';
+ if(found && Date.now()-lastPose>5000){lastPose=Date.now();$('camTag').textContent='VISION // ARM LOCKED';}
+ if(!found)$('camTag').textContent='VISION // SEARCHING';
+}
+async function startCamera(){
+ try{
+  if(!navigator.mediaDevices?.getUserMedia)throw new Error('Caméra indisponible : ouvre le site en HTTPS dans Samsung Internet ou Chrome.');
+  if(stream)stopCamera();
+  stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing,width:{ideal:1280},height:{ideal:720}},audio:false});
+  video.srcObject=stream;await video.play();video.style.display='block';$('camPlaceholder').style.display='none';
+  $('cameraState').textContent='ONLINE';$('camTag').textContent='VISION // STARTING';$('topStatus').textContent='● CAMERA ONLINE';
+  resize();log('Caméra activée.');
+  if(!window.Pose)throw new Error('Le moteur de détection ne s’est pas chargé. Vérifie Internet puis recharge la page.');
+  if(!pose){
+   pose=new Pose({locateFile:(file)=>'https://cdn.jsdelivr.net/npm/@mediapipe/pose/'+file});
+   pose.setOptions({modelComplexity:1,smoothLandmarks:true,enableSegmentation:false,minDetectionConfidence:.55,minTrackingConfidence:.55});
+   pose.onResults(results=>{if(results.poseLandmarks)drawArmor(results.poseLandmarks);else{$('poseState').textContent='SEARCHING...';$('armorState').textContent='SCANNING';clear();}});
+  }
+  running=true;$('arEngine').textContent='ACTIVE';$('poseState').textContent='SEARCHING...';
+  const loop=async()=>{if(!running)return;try{if(video.readyState>=2)await pose.send({image:video});}catch(e){console.warn(e);}if(running)requestAnimationFrame(loop);};
+  requestAnimationFrame(loop);say('Caméra activée. Je recherche votre bras.');log('Détection du corps démarrée.');
+ }catch(e){log('ERREUR : '+e.message);$('assistantStatus').textContent='CAMÉRA NON DISPONIBLE';say('Je ne peux pas accéder à la caméra. Vérifiez les autorisations du navigateur.');}
+}
+function stopCamera(){running=false;if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}video.pause();video.srcObject=null;video.style.display='none';$('camPlaceholder').style.display='block';$('cameraState').textContent='OFFLINE';$('poseState').textContent='OFFLINE';$('armorState').textContent='STANDBY';$('camTag').textContent='VISION // STANDBY';$('topStatus').textContent='● SYSTEM ONLINE';clear();log('Caméra arrêtée.');}
+$('startCam').addEventListener('click',startCamera);
+$('stopCam').addEventListener('click',stopCamera);
+$('switchCam').addEventListener('click',()=>{facing=facing==='user'?'environment':'user';if(stream)startCamera();else log('Caméra sélectionnée : '+(facing==='user'?'avant':'arrière'));});
+$('armor').addEventListener('change',()=>{const name=$('armor').selectedOptions[0].text;log('Configuration armure : '+name);say('Configuration '+name+' chargée.');});
+$('speakBtn').addEventListener('click',()=>{
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){say('La reconnaissance vocale n’est pas prise en charge par ce navigateur.');log('Reconnaissance vocale indisponible.');return;}
+ try{recognizer=new SR();recognizer.lang='fr-FR';recognizer.interimResults=false;recognizer.maxAlternatives=1;
+ recognizer.onstart=()=>{$('assistantStatus').textContent='JE VOUS ÉCOUTE...';log('Microphone actif.');};
+ recognizer.onresult=e=>{const cmd=e.results[0][0].transcript.toLowerCase();log('Commande : '+cmd);handleCommand(cmd);};
+ recognizer.onerror=e=>{log('Micro : '+e.error);say('Je n’ai pas compris. Réessayez.');};
+ recognizer.start();}catch(e){log('Microphone : '+e.message);}
+});
+function handleCommand(c){
+ if(c.includes('caméra')||c.includes('camera')||c.includes('scan')){startCamera();return;}
+ if(c.includes('armure')||c.includes('change')){const a=$('armor');a.selectedIndex=(a.selectedIndex+1)%a.options.length;a.dispatchEvent(new Event('change'));return;}
+ if(c.includes('bonjour')){say('Bonjour. Tous les systèmes sont opérationnels.');return;}
+ if(c.includes('arrête')||c.includes('stop')){stopCamera();say('Caméra arrêtée.');return;}
+ say('Commande reçue. Cette fonction sera ajoutée au noyau intelligent.');
+}
+$('stopVoice').addEventListener('click',()=>{if('speechSynthesis'in window)speechSynthesis.cancel();if(recognizer)try{recognizer.stop()}catch(e){};$('assistantStatus').textContent='MODE SILENCIEUX';});
+if('serviceWorker'in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(e=>console.log('SW',e));
+window.addEventListener('resize',()=>{if(stream)resize();});
+log('J.A.R.V.I.S. prêt. Interface hybride chargée.');
+})();
+</script>
+</body></html>

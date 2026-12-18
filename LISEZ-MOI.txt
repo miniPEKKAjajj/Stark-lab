@@ -1,0 +1,8 @@
+STARK LAB — J.A.R.V.I.S. ULTIMATE
+1. Décompresse ce ZIP.
+2. Sur GitHub, ouvre le dépôt Stark-lab.
+3. Remplace les fichiers du dépôt par les 4 fichiers fournis (index.html, manifest.webmanifest, sw.js, icon.svg). Tu peux aussi garder LISEZ-MOI.txt.
+4. Attends que GitHub Pages publie la mise à jour, puis ferme complètement l'application installée et rouvre-la.
+5. Si l'ancienne version reste affichée : ouvre l'adresse du site dans Samsung Internet, recharge la page, puis relance l'icône.
+CAMÉRA : autorise la caméra dans les paramètres du navigateur.
+IMPORTANT : la détection utilise MediaPipe téléchargé depuis un CDN, donc une connexion Internet est nécessaire. Le suivi du bras est une simulation AR à l'écran, pas une projection physique. Le navigateur doit prendre en charge getUserMedia et WebGL.
