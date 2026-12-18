@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#061321">
+<link rel="manifest" href="./manifest.webmanifest">
+<title>STARK LAB // JARVIS</title>
+<style>
+:root{--cyan:#5ceaff;--blue:#178cff;--bg:#030914;--panel:rgba(5,24,43,.82);--line:rgba(92,234,255,.35);--muted:#8cb7c9}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 35%,#0b2944 0,#030914 58%,#01040a 100%);color:#d9faff;font-family:Arial, sans-serif;min-height:100vh;overflow-x:hidden}
+header{display:flex;justify-content:space-between;align-items:center;padding:13px 16px;border-bottom:1px solid var(--line);background:#03101ddd;position:sticky;top:0;z-index:5}
+.brand{font-weight:800;letter-spacing:3px;color:var(--cyan);font-size:15px}.status{font-size:10px;color:#8effc3;letter-spacing:1px}
+main{max-width:1100px;margin:auto;padding:14px;display:grid;gap:12px}
+.hero{text-align:center;padding:8px 0 2px}.hero h1{font-size:clamp(23px,6vw,36px);letter-spacing:5px;margin:6px 0;color:#e8fdff;text-shadow:0 0 18px #20cfff}.hero p{margin:4px;color:var(--muted);font-size:11px;letter-spacing:2px}
+.reactor{width:88px;height:88px;margin:10px auto;border:2px solid #45dfff;border-radius:50%;display:grid;place-items:center;box-shadow:0 0 15px #00cfff, inset 0 0 18px #00aaff;position:relative;animation:pulse 2.4s infinite}
+.reactor:before,.reactor:after{content:"";position:absolute;border:1px solid #38dfff;border-radius:50%;inset:8px}.reactor:after{inset:-7px;border-style:dashed;animation:spin 12s linear infinite}.core{width:28px;height:28px;background:#a5f8ff;border-radius:50%;box-shadow:0 0 25px #00cfff}
+@keyframes spin{to{transform:rotate(360deg)}}@keyframes pulse{50%{box-shadow:0 0 27px #00cfff,inset 0 0 28px #00aaff}}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.tab,button,select{background:linear-gradient(180deg,#0b2b47,#061629);color:var(--cyan);border:1px solid var(--line);border-radius:8px;padding:12px 8px;font-weight:700;letter-spacing:1px;font-size:11px}
+.tab.active{background:#0b4764;border-color:#70f2ff;box-shadow:0 0 12px #00bfff55}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:13px;box-shadow:0 8px 28px #0006}
+.panel h2{font-size:13px;letter-spacing:2px;color:var(--cyan);margin:0 0 10px}
+#viewer{height:390px;position:relative;overflow:hidden;border-radius:9px;background:radial-gradient(ellipse,#0c3551,#020813 70%);border:1px solid #1e6d91}
+#viewer canvas{width:100%;height:100%;display:block;touch-action:none}
+.viewerTag{position:absolute;top:10px;left:10px;font-size:10px;color:#8cf3ff;letter-spacing:2px;pointer-events:none}
+.viewerHint{position:absolute;bottom:9px;left:0;right:0;text-align:center;color:#80b8c8;font-size:10px;pointer-events:none}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}.row>*{flex:1;min-width:100px}
+select{width:100%;padding:12px}
+button:active{transform:scale(.98)}button.secondary{color:#d4e9f1;border-color:#37566b}
+#cameraBox{height:330px;position:relative;background:#02060b;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+#cam{width:100%;height:100%;object-fit:cover;display:none}
+.hud{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,transparent 49.8%,#4eeaff55 50%,transparent 50.2%),linear-gradient(0deg,transparent 49.8%,#4eeaff55 50%,transparent 50.2%)}
+.hud:before{content:"";position:absolute;inset:12%;border:1px solid #5ceaff88;clip-path:polygon(0 0,18% 0,18% 2%,2% 2%,2% 18%,0 18%,0 0,100% 0,82% 0,82% 2%,98% 2%,98% 18%,100% 18%,100% 0,100% 100%,82% 100%,82% 98%,98% 98%,98% 82%,100% 82%,100% 100%,0 100%,18% 100%,18% 98%,2% 98%,2% 82%,0 82%)}
+.hudText{position:absolute;top:10px;left:12px;font-size:10px;color:#a6f8ff;letter-spacing:2px;text-shadow:0 0 8px #00cfff}
+#cameraPlaceholder{display:grid;place-items:center;height:100%;color:#6394a8;text-align:center;font-size:12px;padding:20px}
+.log{font:11px monospace;color:#9bd7e8;line-height:1.7;min-height:50px;white-space:pre-wrap}
+.small{font-size:10px;color:#83aaba;line-height:1.5}.hide{display:none!important}.metric{display:flex;justify-content:space-between;border-bottom:1px solid #ffffff12;padding:7px 0;font-size:11px}.metric span:last-child{color:#8effc3}
+footer{text-align:center;color:#577b8b;font-size:9px;padding:10px 0 22px;letter-spacing:1px}
+@media(min-width:760px){main{grid-template-columns:1fr 1fr}.hero,.tabs,footer{grid-column:1/-1}.wide{grid-column:1/-1}#viewer{height:470px}}
+</style>
+</head>
+<body>
+<header><div class="brand">STARK INDUSTRIES</div><div class="status">● SYSTEM ONLINE</div></header>
+<main>
+<section class="hero wide"><h1>STARK LAB</h1><p>PERSONAL INTERFACE // J.A.R.V.I.S.</p><div class="reactor"><div class="core"></div></div></section>
+<nav class="tabs wide">
+<button class="tab active" data-tab="armor">ARMORY 3D</button>
+<button class="tab" data-tab="camera">CAMERA HUD</button>
+<button class="tab" data-tab="system">J.A.R.V.I.S.</button>
+</nav>
+<section id="armor" class="panel wide">
+<h2>01 // HOLOGRAPHIC ARMORY</h2>
+<div id="viewer"><div class="viewerTag">HOLO DISPLAY // LIVE MODEL</div><div class="viewerHint">Fais glisser pour tourner · pince pour zoomer</div></div>
+<div class="row"><select id="armorSelect" aria-label="Choisir une armure"><option value="mark">MARK VII // CLASSIC RED</option><option value="stealth">GHOST // STEALTH</option><option value="rescue">RESCUE // TITANIUM</option><option value="prototype">PROTOTYPE // EXOSHELL</option></select></div>
+<div class="row"><button id="rotateBtn">ROTATION AUTO : ON</button><button id="scanBtn" class="secondary">SCAN 3D</button></div>
+<p class="small">Modèles conceptuels 3D stylisés créés pour cette interface. Ce ne sont pas des plans de fabrication d'une vraie armure.</p>
+</section>
+<section id="camera" class="panel wide hide">
+<h2>02 // OPTICAL SYSTEM</h2>
+<div id="cameraBox"><video id="cam" autoplay playsinline muted></video><div id="cameraPlaceholder">CAMÉRA EN ATTENTE<br><br>Appuie sur ACTIVER LA CAMÉRA</div><div class="hud hide" id="hud"></div><div class="hudText" id="hudText">OPTICAL HUD // STANDBY</div></div>
+<div class="row"><button id="startCam">ACTIVER LA CAMÉRA</button><button id="stopCam" class="secondary">ARRÊTER</button></div>
+<div class="row"><button id="flipCam" class="secondary">CHANGER CAMÉRA</button><button id="toggleHud" class="secondary">HUD : ON</button></div>
+<p class="small">La caméra montre le flux en direct avec des repères graphiques. Elle ne suit pas encore automatiquement les mouvements ni ne place une armure sur ton corps. L'image reste traitée dans ton navigateur par cette page.</p>
+</section>
+<section id="system" class="panel hide">
+<h2>03 // J.A.R.V.I.S. CORE</h2>
+<div class="metric"><span>INTERFACE</span><span>ACTIVE</span></div><div class="metric"><span>3D ENGINE</span><span id="engineState">INITIALIZING</span></div><div class="metric"><span>CAMERA</span><span id="camState">STANDBY</span></div><div class="metric"><span>VOICE</span><span id="voiceState">READY</span></div>
+<div class="row"><button id="speakBtn">PARLER À JARVIS</button><button id="voiceBtn" class="secondary">TEST VOCALE</button></div>
+<div class="log" id="log">J.A.R.V.I.S. : Bonjour. Systèmes en ligne.</div>
+<p class="small">La voix utilise la synthèse vocale disponible sur ton Samsung. La reconnaissance vocale dépend du navigateur et de ses autorisations.</p>
+</section>
+<section class="panel">
+<h2>DIAGNOSTICS</h2><div class="metric"><span>REACTOR</span><span>STABLE</span></div><div class="metric"><span>HOLOGRAM</span><span>READY</span></div><div class="metric"><span>SECURE CONTEXT</span><span id="secureState">CHECKING</span></div>
+</section>
+<footer>STARK LAB v0.2 // FAN-MADE INTERFACE // NOT AN OFFICIAL MARVEL PRODUCT</footer>
+</main>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import { OrbitControls } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js';
+const $=s=>document.querySelector(s), log=t=>$('#log').textContent='J.A.R.V.I.S. : '+t;
+$('#secureState').textContent=location.protocol==='https:'?'HTTPS OK':'HTTPS REQUIRED';
+let scene,camera,renderer,controls,armor,auto=true,stream=null,facing='environment',hudOn=true;
+const viewer=$('#viewer');
+scene=new THREE.Scene();scene.fog=new THREE.Fog(0x041323,8,22);
+camera=new THREE.PerspectiveCamera(38,viewer.clientWidth/viewer.clientHeight,.1,100);camera.position.set(0,2.4,8.5);
+renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(viewer.clientWidth,viewer.clientHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;viewer.appendChild(renderer.domElement);
+controls=new OrbitControls(camera,renderer.domElement);controls.target.set(0,1.6,0);controls.enableDamping=true;controls.autoRotate=true;controls.autoRotateSpeed=1.1;controls.minDistance=4;controls.maxDistance=13;
+scene.add(new THREE.HemisphereLight(0x9deaff,0x07111d,2));
+const key=new THREE.DirectionalLight(0xffffff,2.5);key.position.set(4,7,5);scene.add(key);
+const rim=new THREE.PointLight(0x13cfff,18,14);rim.position.set(-3,3,2);scene.add(rim);
+const floor=new THREE.GridHelper(12,24,0x1686a8,0x12334b);floor.position.y=-.03;scene.add(floor);
+function mat(color,metal=0.75,rough=.25,em=0){return new THREE.MeshStandardMaterial({color,metalness:metal,roughness:rough,emissive:color,emissiveIntensity:em})}
+function box(g,m,x,y,z,sx,sy,sz,rx=0,rz=0){const o=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),m);o.position.set(x,y,z);o.rotation.x=rx;o.rotation.z=rz;g.add(o);return o}
+function sphere(g,m,x,y,z,sx,sy,sz){const o=new THREE.Mesh(new THREE.SphereGeometry(1,24,16),m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);g.add(o);return o}
+function limb(g,m,a,b,r1,r2){const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),d=new THREE.Vector3().subVectors(B,A);const o=new THREE.Mesh(new THREE.CylinderGeometry(r2,r1,d.length(),16),m);o.position.copy(A).add(B).multiplyScalar(.5);o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());g.add(o);return o}
+function buildArmor(type){
+ if(armor)scene.remove(armor);armor=new THREE.Group();
+ let primary=type==='stealth'?0x25394b:type==='rescue'?0xc7d7e3:type==='prototype'?0x526879:0x9e1825;
+ let secondary=type==='stealth'?0x07131e:type==='rescue'?0x8c1d28:type==='prototype'?0x162b3c:0xd9a13a;
+ const p=mat(primary,.88,.22),s=mat(secondary,.8,.25),dark=mat(0x101d29,.65,.38),glow=mat(0x5ceaff,.35,.15,1.5);
+ // stylized humanoid display mannequin
+ sphere(armor,dark,0,3.55,0,.36,.4,.32);
+ sphere(armor,p,0,3.57,.02,.37,.39,.33);
+ box(armor,s,0,3.72,.29,.36,.1,.07);
+ box(armor,p,0,2.65,0,.92,1.05,.48);
+ box(armor,s,0,3.02,.03,.83,.3,.5);
+ sphere(armor,glow,0,2.68,.27,.15,.15,.055);
+ // torso side armor
+ box(armor,s,-.49,2.75,0,.18,.65,.42);box(armor,s,.49,2.75,0,.18,.65,.42);
+ // pelvis
+ box(armor,dark,0,2.02,0,.72,.35,.42);
+ // arms and legs
+ for(const side of [-1,1]){
+  sphere(armor,s,side*.62,3.05,0,.28,.3,.3);
+  limb(armor,p,[side*.65,3.0,0],[side*.82,2.38,0],.22,.16);
+  sphere(armor,s,side*.82,2.36,0,.18,.18,.18);
+  limb(armor,dark,[side*.82,2.35,0],[side*.9,1.92,.02],.15,.12);
+  box(armor,p,side*.9,1.78,.05,.22,.28,.27);
+  limb(armor,p,[side*.25,1.94,0],[side*.3,1.05,0],.23,.16);
+  sphere(armor,s,side*.3,1.05,0,.18,.18,.19);
+  limb(armor,dark,[side*.3,1.02,0],[side*.32,.28,.04],.15,.12);
+  box(armor,s,side*.32,.16,.13,.34,.2,.55);
+  // shoulder and knee accents
+  sphere(armor,p,side*.65,3.08,.02,.34,.25,.35);
+  sphere(armor,glow,side*.3,1.05,.16,.07,.07,.04);
+ }
+ // chest lines and back pack
+ box(armor,dark,0,2.7,-.29,.58,.72,.16);
+ box(armor,glow,0,3.05,-.27,.12,.32,.05);
+ box(armor,s,0,2.18,-.34,.5,.5,.22);
+ // floating holographic ring
+ const ring=new THREE.Mesh(new THREE.TorusGeometry(1.05,.012,8,100),new THREE.MeshBasicMaterial({color:0x42dfff,transparent:true,opacity:.75}));ring.rotation.x=Math.PI/2;ring.position.y=.02;armor.add(ring);
+ armor.position.y=0;scene.add(armor);
+}
+buildArmor('mark');
+function resize(){const w=viewer.clientWidth,h=viewer.clientHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h)}
+new ResizeObserver(resize).observe(viewer);
+renderer.setAnimationLoop(()=>{controls.update();renderer.render(scene,camera)});
+$('#armorSelect').onchange=e=>{buildArmor(e.target.value);log('Armure '+e.target.options[e.target.selectedIndex].text+' chargée.')};
+$('#rotateBtn').onclick=()=>{auto=!auto;controls.autoRotate=auto;$('#rotateBtn').textContent='ROTATION AUTO : '+(auto?'ON':'OFF')};
+$('#scanBtn').onclick=()=>{log('Scan holographique terminé. Modèle conceptuel affiché.');$('#scanBtn').textContent='SCAN TERMINÉ';setTimeout(()=>$('#scanBtn').textContent='SCAN 3D',1800)};
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));['armor','camera','system'].forEach(id=>$('#'+id).classList.toggle('hide',id!==b.dataset.tab));if(b.dataset.tab==='armor')setTimeout(resize,50)});
+async function startCamera(){try{if(!navigator.mediaDevices?.getUserMedia)throw Error('Caméra indisponible : ouvre le site en HTTPS dans Samsung Internet.');if(stream)stream.getTracks().forEach(t=>t.stop());stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing},audio:false});$('#cam').srcObject=stream;$('#cam').style.display='block';$('#cameraPlaceholder').classList.add('hide');$('#hud').classList.toggle('hide',!hudOn);$('#camState').textContent='LIVE';$('#hudText').textContent='OPTICAL HUD // LIVE';log('Caméra active. Flux vidéo local.');}catch(e){log('Caméra : '+e.message);$('#cameraPlaceholder').textContent='Impossible d’ouvrir la caméra. Vérifie les autorisations du site.'}}
+function stopCamera(){if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;$('#cam').srcObject=null;$('#cam').style.display='none';$('#cameraPlaceholder').classList.remove('hide');$('#camState').textContent='STANDBY';$('#hudText').textContent='OPTICAL HUD // STANDBY'}
+$('#startCam').onclick=startCamera;$('#stopCam').onclick=stopCamera;
+$('#flipCam').onclick=()=>{facing=facing==='environment'?'user':'environment';if(stream)startCamera()};
+$('#toggleHud').onclick=()=>{hudOn=!hudOn;$('#hud').classList.toggle('hide',!hudOn);$('#toggleHud').textContent='HUD : '+(hudOn?'ON':'OFF')};
+function speak(t){if(!('speechSynthesis'in window)){log('Synthèse vocale non prise en charge.');return}speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(t);u.lang='fr-FR';u.rate=.92;speechSynthesis.speak(u);log(t)}
+$('#speakBtn').onclick=()=>speak('Bonjour. Tous les systèmes de Stark Lab sont opérationnels. Armurerie holographique disponible.');
+$('#voiceBtn').onclick=()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){$('#voiceState').textContent='NON SUPPORTÉ';log('Reconnaissance vocale non disponible dans ce navigateur.');return}const r=new SR();r.lang='fr-FR';r.onstart=()=>$('#voiceState').textContent='LISTENING';r.onend=()=>$('#voiceState').textContent='READY';r.onresult=e=>{const t=e.results[0][0].transcript.toLowerCase();log('Commande reçue : '+t);if(t.includes('caméra')){document.querySelector('[data-tab="camera"]').click();startCamera()}else if(t.includes('armure'))document.querySelector('[data-tab="armor"]').click();else speak('Commande reçue.');};r.start()};
+$('#engineState').textContent='ONLINE';
+if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script>
+</body></html>
